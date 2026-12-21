@@ -1,0 +1,75 @@
+name: Policy Bot
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: policy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.head_ref || github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install project (if any) so tests can run
+        run: |
+          if [ -f pyproject.toml ]; then pip install -e ".[dev]" || pip install -e . || true; pip install pytest==8.3.4; fi
+      - name: Run Policy Bot
+        id: policy
+        continue-on-error: true
+        env:
+          REPO_TIER: public
+          AUTOFIX: "1"
+          RUN_TESTS: "1"
+          SHIELD_TERMS: ${{ secrets.SHIELD_TERMS }}
+          BASE_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
+        run: python policy/policy_check.py
+      - name: Commit wording fixes
+        run: |
+          git config user.name "BDG Policy Bot"
+          git config user.email "ops@businessdatagurus.com"
+          git add -A -- . ':!POLICY_REPORT.md'
+          if ! git diff --cached --quiet; then
+            git commit -m "Policy Bot: wording fixes"
+            git push
+          fi
+      - name: Report to Clay and the coding AI
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OUTCOME: ${{ steps.policy.outcome }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          title="Policy Bot: fixes needed"
+          existing=$(gh issue list --label policy-bot --state open --json number --jq '.[0].number')
+          if [ -n "$PR" ]; then
+            gh pr comment "$PR" --body-file POLICY_REPORT.md
+          fi
+          if [ "$OUTCOME" = "failure" ]; then
+            gh label create policy-bot --color B60205 --force >/dev/null 2>&1 || true
+            if [ -n "$existing" ]; then
+              gh issue edit "$existing" --body-file POLICY_REPORT.md
+              gh issue comment "$existing" --body "Still failing after commit ${GITHUB_SHA::7}."
+            else
+              gh issue create --title "$title" --label policy-bot --assignee NeoLudist08 --body-file POLICY_REPORT.md
+            fi
+          elif [ -n "$existing" ]; then
+            gh issue close "$existing" --comment "All rules pass as of commit ${GITHUB_SHA::7}."
+          fi
+      - name: Fail the check if rules are broken
+        if: steps.policy.outcome == 'failure'
+        run: exit 1
