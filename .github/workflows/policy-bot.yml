@@ -42,7 +42,7 @@ jobs:
         run: |
           git config user.name "BDG Policy Bot"
           git config user.email "ops@businessdatagurus.com"
-          git add -A -- . ':!POLICY_REPORT.md'
+          git add -A
           if ! git diff --cached --quiet; then
             git commit -m "Policy Bot: wording fixes"
             git push
