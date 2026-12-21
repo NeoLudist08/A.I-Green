@@ -75,6 +75,24 @@ CLAIMS = [
 # Watch-words for the paid layer come from a repository secret so the public
 # repo never lists them. One per line or comma separated.
 SHIELD_TERMS = [t.strip().lower() for t in re.split(r"[,\n]", os.environ.get("SHIELD_TERMS", "")) if t.strip()]
+# Built-in watch-words, stored only as one-way fingerprints.
+import hashlib
+TERM_HASHES = {'13f493c6832ac5d8', '30fdd0e483726653', '40f5adffd50e49ad', '42db8acd02a317ee', '5009094b3aca6ee0', '5050c15f6e82b052', '5626cbd37ab858a4', '6094afe4bce50e56', '6abd0cd645865c54', '80cdd0d1b438c77e', 'a35cb8f8da183f1c', 'c026f9c477a0582b', 'c4076f53444b5e62', 'cb5999816b366c75', 'd92e90c3f9bcee1b'}
+
+def hashed_hits(low):
+    hits = []
+    for ln, line in enumerate(low.split("\n"), 1):
+        words = re.findall(r"[a-z]+", line)
+        for n in (1, 2):
+            for i in range(len(words) - n + 1):
+                for phrase in (" ".join(words[i:i + n]), "".join(words[i:i + n])):
+                    if hashlib.sha256(("bdg:" + phrase).encode()).hexdigest()[:16] in TERM_HASHES:
+                        hits.append((ln, phrase))
+    seen, out = set(), []
+    for ln, ph in hits:
+        if (ln, ph.replace(" ", "")) not in seen:
+            seen.add((ln, ph.replace(" ", ""))); out.append((ln, ph))
+    return out
 SHIELD_IMPORTS = r"(?:^|\n)\s*(?:from|import)\s+(?:ai_green_shield|greenshield\.(?!hooks)|shield\.)|require\(['\"]ai-green-shield|from ['\"]ai-green-shield"
 
 MONEY_FUNCS = r"(?:def|function|const|async function)\s+(\w*(?:transfer|payout|refund|send_money|create_payment|charge_card|move_funds|withdraw)\w*)"
@@ -117,6 +135,9 @@ def check_text_rules():
         low = text.lower()
         # Public repo must not leak the paid security layer
         if TIER == "public":
+            for ln, phrase in hashed_hits(low):
+                fail("R3 Shield leak", f"{rel}:{ln}", f"Paid security detail '{phrase}' is in the PUBLIC repo.",
+                     "Move this to the private ai-green-shield repo. The public repo may only mention the plugin hooks.")
             for term in SHIELD_TERMS:
                 for m in re.finditer(re.escape(term), low):
                     ln = low.count("\n", 0, m.start()) + 1
