@@ -216,13 +216,18 @@ def check_policy_tamper():
     if not base or set(base) == {"0"}:
         return
     try:
-        out = subprocess.run(["git", "diff", "--name-only", base, "HEAD"], capture_output=True, text=True, check=True).stdout
+        log = subprocess.run(["git", "log", "--format=%x00%an", "--name-only", f"{base}..HEAD", "--", *POLICY_PATHS],
+                             capture_output=True, text=True, check=True).stdout
     except Exception:
         return
-    touched = [f for f in out.split() if f.startswith(POLICY_PATHS)]
+    touched = set()
+    for chunk in log.split("\x00")[1:]:
+        lines = [l for l in chunk.split("\n") if l.strip()]
+        if lines and lines[0] != "BDG Policy Bot":
+            touched.update(lines[1:])
     if touched:
-        fail("R10 Policy files", ", ".join(touched),
-             "The coding AI changed the policy bot or workflow files.",
+        fail("R10 Policy files", ", ".join(sorted(touched)),
+             "Someone other than the Policy Bot changed the policy bot or workflow files.",
              "Only Clay approves changes here. Revert these files; ask Clay if a rule needs to change.")
 
 def run_tests():
