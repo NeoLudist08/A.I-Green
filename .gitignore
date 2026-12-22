@@ -5,3 +5,7 @@
 node_modules/
 __pycache__/
 POLICY_REPORT.md
+*.db
+*.egg-info/
+build/
+.pytest_cache/
