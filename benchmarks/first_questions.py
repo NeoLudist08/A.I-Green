@@ -1,0 +1,23 @@
+"""First set. It exposed the flaw, so the fix was built knowing these."""
+R=[
+("What budget did Acme approve for the pilot?","$12,000","How much budget was approved by Acme for the pilot?","What budget did Acme approve for the rollout?"),
+("When is the Birch contract renewal due?","March 3","What date is the Birch renewal due?","When is the Cedar contract renewal due?"),
+("Who owns the onboarding checklist for Delta?","Priya","Who is responsible for Delta's onboarding checklist?","Who owns the security checklist for Delta?"),
+("Why did Elm pause the integration?","Legal review","What made Elm put the integration on hold?","Why did Elm restart the integration?"),
+("What launch date did the Fern team agree on in October?","Nov 12","Which launch date did the Fern team agree on in October?","What launch date did the Fern team agree on in November?"),
+("How many seats does Grove need?","40","What number of seats does Grove need?","How many seats does Grove have today?"),
+("What did Hazel say about pricing?","Too high per seat","What was Hazel's feedback on price?","What did Hazel say about support?"),
+("Which CRM does Iris use?","Attio","What CRM is Iris using?","Which CRM did Iris drop?"),
+("When is the next call with Juniper?","Tuesday 2pm","When do we next speak to Juniper?","When was the last call with Juniper?"),
+("What are the open risks on the Kale project?","Data export","What risks are still open on the Kale project?","What are the closed risks on the Kale project?"),
+("Who signs the Laurel agreement?","Their CFO","Who will sign the Laurel agreement?","Who drafted the Laurel agreement?"),
+("What discount did we offer Maple?","10%","What discount was offered to Maple?","What discount did Maple ask for?"),
+("What is the support response time promised to Nettle?","4 hours","What response time for support did we promise Nettle?","What is the support response time promised to Olive?"),
+("Did Olive accept the data terms?","Yes, with edits","Has Olive accepted the data terms?","Did Olive accept the payment terms?"),
+("What blockers did the Pine team raise on Monday?","SSO","Which blockers were raised by the Pine team on Monday?","What blockers did the Pine team raise on Friday?"),
+("Where is the Quince workshop being held?","Their NYC office","What's the location of the Quince workshop?","When is the Quince workshop being held?"),
+("What feature did Rowan request most?","Bulk export","Which feature did Rowan request the most?","What feature did Rowan request least?"),
+("How long is the Sage trial?","30 days","What's the length of the Sage trial?","How long is the Sage contract?"),
+("Who is the main contact at Thyme?","Omar","Who's our main contact at Thyme?","Who is the billing contact at Thyme?"),
+("What is the next step with Willow?","Send security doc","What's next with Willow?","What was the last step with Willow?"),
+]

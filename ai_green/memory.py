@@ -4,7 +4,7 @@ from uuid import uuid4
 
 from .models import GreenError, now
 from .store import Store
-from .text import norm, same
+from .text import norm, same_question
 
 LAYERS = ("working", "session", "project", "knowledge", "learning")
 
@@ -33,9 +33,8 @@ class Memory:
         return self.store.all("SELECT * FROM memory WHERE (project IS ? OR access='everyone') AND (expires_at IS NULL OR expires_at>?) ORDER BY updated_at DESC", project, now())
 
     def find(self, question: str, project: str | None) -> dict | None:
-        """Only a close match counts, and only a record that says where it came from."""
-        best = max(((same(question, m["topic"]), m) for m in self.load(project) if m["source"] and m["confidence"] >= 0.7), key=lambda x: x[0], default=(0, None))
-        return best[1] if best[0] >= 0.75 else None
+        """Only the same question counts, and only a record that says where it came from. load() puts the newest first."""
+        return next((m for m in self.load(project) if m["source"] and m["confidence"] >= 0.7 and same_question(question, m["topic"])), None)
 
     def delete(self, memory_id: str) -> None:
         m = self.store.one("SELECT * FROM memory WHERE id=?", memory_id)

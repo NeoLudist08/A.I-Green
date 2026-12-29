@@ -42,6 +42,7 @@ An answer from a model is marked **not checked yet** until you confirm it. `cost
 ## Rules it keeps
 
 - **It asks when it isn't sure.** Below 60% confidence, or when two projects are close, it asks which one you mean. When you correct it, it counts that and uses it next time.
+- **It reuses an answer only for the same question.** "When" isn't "where", and "Ann pays Bo" isn't "Bo pays Ann". It misses many reworded questions on purpose, because asking again is cheaper than being wrong. See `benchmarks/`.
 - **Projects don't mix.** One project never sees another's memory or answers unless you mark that memory for everyone.
 - **It never moves money.** Those items stop until a person approves, and then the person does it. Every try is written down.
 - **Nothing gets lost.** Off-topic ideas are saved for later. `resume NAME` brings a project back.

@@ -278,3 +278,23 @@ def test_command_line(capsys):
     handle(e, "Fix the oven and order more flour", "Bakery")
     handle(e, "list", "Bakery")
     assert "order more flour" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("saved,asked", [
+    ("Where is the workshop being held?", "When is the workshop being held?"),
+    ("Did Ann pay Bo?", "Did Bo pay Ann?"),
+    ("When did Bo sign?", "When will Bo sign?"),
+    ("What email did we get from Bo?", "What email did we send to Bo?"),
+    ("What did Bo agree?", "Did Bo agree?"),
+    ("How many cakes does Bo need?", "How many cakes does Bo have today?"),
+])
+def test_a_lookalike_question_never_reuses_the_answer(saved, asked):
+    e = engine()
+    e.memory.save(saved, "WRONG", "Bakery", source="note")
+    assert e.memory.find(saved, "Bakery") and e.memory.find(asked, "Bakery") is None
+
+
+def test_small_wording_changes_still_reuse_the_answer():
+    e = engine()
+    e.memory.save("Who is presenting to Bo on Thursday?", "Lee", "Bakery", source="note")
+    assert e.memory.find("Who presents to Bo on Thursday?", "Bakery")["text"] == "Lee"

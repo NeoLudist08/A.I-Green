@@ -1,0 +1,23 @@
+"""Second set, written before the fix was coded. (saved question, answer, reworded = same answer, lookalike = different answer)"""
+R=[
+("When does the Aspen pilot start?","Jan 12","When is the Aspen pilot starting?","When does the Aspen pilot end?"),
+("Who approved the Basil invoice?","Dana","Who was it that approved the Basil invoice?","Who sent the Basil invoice?"),
+("How many licenses did Clover buy?","25","How many licenses has Clover bought?","How much did Clover pay for licenses?"),
+("Did Dahlia pay Ember?","Yes","Has Dahlia paid Ember?","Did Ember pay Dahlia?"),
+("What did Flint agree to in the December review?","A two month trial","In the December review, what did Flint agree to?","What did Flint agree to in the January review?"),
+("Who does Gina report to?","Marcus","Who is Gina reporting to?","Who reports to Gina?"),
+("Why is Harbor leaving?","Budget cuts","Why does Harbor want to leave?","When is Harbor leaving?"),
+("What email did we get from Indigo?","A renewal question","What email came from Indigo?","What email did we send to Indigo?"),
+("Is Jasper on the Business plan?","Yes","Is Jasper using the Business plan?","Is Jasper on the Enterprise plan?"),
+("Which integration does Kestrel want first?","Slack","What integration does Kestrel want first?","Which integration does Kestrel want last?"),
+("Will Lotus renew?","Likely","Is Lotus going to renew?","Did Lotus renew?"),
+("Where are the Mesa notes saved?","Shared folder","Where did we save the Mesa notes?","Who saved the Mesa notes?"),
+("What was the main complaint from Nova?","Slow setup","What was Nova's main complaint?","What was the main request from Nova?"),
+("How long did the Onyx setup take?","Two weeks","How long did it take to set up Onyx?","How long will the Onyx training take?"),
+("Who is presenting to Poplar on Thursday?","Lee","Who presents to Poplar on Thursday?","Who is presenting to Poplar on Tuesday?"),
+("Can Quartz export transcripts?","Yes","Is Quartz able to export transcripts?","Can Quartz delete transcripts?"),
+("What price did Raven quote?","$9 a seat","What price was quoted by Raven?","What price did Raven reject?"),
+("When did Slate sign?","Nov 30","When did Slate sign it?","When will Slate sign?"),
+("What are the action items for Tulip?","Send the guide","What action items are there for Tulip?","What are the action items from Tulip?"),
+("Did Umber not get the invite?","Correct, they missed it","Did Umber not receive the invite?","Did Umber get the invite?"),
+]
