@@ -31,6 +31,14 @@ Chats and memory stay in one file on your computer, `ai_green.db`, which isn't e
 
 The assistant can only write. It can't browse the web, send messages or change your files.
 
+## Train your own model
+
+Open **Work and memory**, then **Train**. Write questions with the answers you'd want. Answers you marked as checked are added too, if they came from a model on your own computer. Download the training file and use it in a tool such as Unsloth. Each line is one example in the common chat format, and about 1 in 5 is held back in a separate test file.
+
+Examples that look like they hold a password, a code, a phone number or an address are left out of the file. That check is simple and can miss things, so read your examples before you train.
+
+`house-bot/` has a five-step project: build and train a bot for your own house.
+
 ## In a terminal
 
 `python -m ai_green` gives you the sorter without the browser:
@@ -76,8 +84,9 @@ Copy the settings you want from `.env.example` into your environment. `AI_GREEN_
 | 1 | Splitting, projects, queue, cheapest-first answers, cost meter, command line, local web service | Working, with tests |
 | 2 | Memory: five layers, sources, expiry, history, delete | Storage and rules working. Summaries are NOT IMPLEMENTED |
 | 3 | The assistant: streaming chat, saved chats, files, model picker, and Work, Memory and Cost panels | Working, with tests |
-| 4 | Security add-on (separate product) | Hooks only, in `ai_green/plugins.py` |
-| 5 | Hosted version | NOT IMPLEMENTED |
+| 4 | Training examples: write, check, download | Working, with tests. The training itself runs in another tool |
+| 5 | Security add-on (separate product) | Hooks only, in `ai_green/plugins.py` |
+| 6 | Hosted version | NOT IMPLEMENTED |
 
 No ready-made app connections ship yet. A connector is a Python function you pass in: `Engine(connectors={"notes": my_function})`. Splitting uses plain rules in English, so it will sometimes cut a sentence in the wrong place.
 

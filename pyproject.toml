@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ai-green"
-version = "0.2.0"
+version = "0.3.0"
 description = "Your own AI assistant. It answers from what it already knows and calls a big AI model only when it has to."
 readme = "README.md"
 license = "MIT"

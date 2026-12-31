@@ -221,7 +221,7 @@ async function show(which) {
 }
 const act = fn => run(async (...a) => { await fn(...a); await pane(); });
 async function pane() {
-  const now = tab, kids = await ({ work, memory, cost })[now]();
+  const now = tab, kids = await ({ work, memory, cost, train })[now]();
   if (now === tab) $("pane").replaceChildren(...kids);
 }
 async function work() {
@@ -263,6 +263,20 @@ async function cost() {
     ["Known cost", "$" + c.cost_usd.toFixed(4)], ["Calls with unknown cost", n(c.calls_with_unknown_cost)]];
   return [el("dl", { className: "numbers" }, ...rows.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)])),
     el("p", { className: "quiet" }, "Counts every project since you started. Saved tokens are worked out from what your own model calls have used on average, so it stays at zero until a model has been called.")];
+}
+
+async function train() {
+  const all = await api(`/examples?project=${encodeURIComponent(project())}`), ready = all.filter(x => !x.left_out);
+  const q = el("input", { placeholder: "What you'd ask" }), a = el("textarea", { rows: 3, placeholder: "The answer you'd want, in your own words" });
+  q.setAttribute("aria-label", "Question"); a.setAttribute("aria-label", "Answer");
+  const add = el("form", { className: "add", onsubmit: act(async e => { e.preventDefault(); await api("/examples", "POST", { question: q.value, answer: a.value, project: project() }); setTimeout(() => $("pane").querySelector("input").focus(), 150); }) }, q, a, el("button", { className: "main" }, "Add example"));
+  const link = part => { const n = ready.filter(x => x.part === part).length; return n ? el("a", { className: "button", href: `/examples/${part}.jsonl?project=${encodeURIComponent(project())}`, download: `${part}.jsonl` }, part === "train" ? `Download training file (${n})` : `Download test file (${n})`) : null; };
+  return [el("p", {}, el("strong", {}, `${ready.length} of 100 examples`), ready.length < 100 ? ` in ${project()}. 100 is the least to train with, and 1,000 is better.` : ` in ${project()}. That's enough for a first run. More is better.`),
+    add, el("div", { className: "row files" }, link("train"), link("test")),
+    el("p", { className: "quiet" }, "About 1 in 5 is held back for testing. Leave out passwords, codes, addresses and anything about kids: a trained model can repeat what it learned."),
+    ...all.map(x => el("div", { className: "item" }, el("p", {}, el("strong", {}, x.question)), el("p", {}, x.answer.length > 240 ? x.answer.slice(0, 240) + "..." : x.answer),
+      el("p", { className: "quiet" }, `From: ${x.from}`), x.left_out ? el("span", { className: "tag" }, `Left out: ${x.left_out}`) : null,
+      x.from === "you wrote it" ? el("div", { className: "row" }, el("button", { onclick: act(() => api(`/examples/${x.id}`, "DELETE")) }, "Delete")) : null))];
 }
 
 // ---- setup ----

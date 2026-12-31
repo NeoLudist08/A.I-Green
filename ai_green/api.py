@@ -1,10 +1,11 @@
 """The web service behind the assistant. It has no sign-in, so it only answers this computer."""
 import json
 from pathlib import Path
+from typing import Literal
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -12,6 +13,7 @@ from .assistant import Assistant, File
 from .engine import Engine
 from .llm import Ollama, local_models, ollama_host
 from .models import GreenError
+from .training import Training
 
 WEB = Path(__file__).parent / "web"
 HERE = ["127.0.0.1", "localhost", "testserver"]  # testserver is the name the tests use
@@ -51,12 +53,19 @@ class Send(BaseModel):
     files: list[File] = []
 
 
+class Example(BaseModel):
+    question: str
+    answer: str
+    project: str
+
+
 class Pick(BaseModel):
     name: str
 
 
 def make_app(engine: Engine) -> FastAPI:
     app, green = FastAPI(title="AI GREEN"), Assistant(engine)
+    training = Training(green)
     started_with = engine.model  # the one from your settings, so you can always switch back to it
 
     @app.exception_handler(GreenError)
@@ -163,5 +172,21 @@ def make_app(engine: Engine) -> FastAPI:
     def forget(memory_id: str):
         engine.memory.delete(memory_id)
         return {"ok": True}
+
+    # ---- training examples ----
+    @app.get("/examples")
+    def examples(project: str): return training.all(project)
+
+    @app.post("/examples")
+    def add_example(b: Example): return training.add(b.question, b.answer, b.project)
+
+    @app.delete("/examples/{example_id}")
+    def delete_example(example_id: str):
+        training.delete(example_id)
+        return {"ok": True}
+
+    @app.get("/examples/{part}.jsonl")
+    def example_file(part: Literal["train", "test"], project: str):
+        return Response(training.file(project, part), media_type="application/jsonl", headers={"Content-Disposition": f'attachment; filename="{part}.jsonl"'})
 
     return app
