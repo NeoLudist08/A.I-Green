@@ -130,6 +130,18 @@ class Engine:
         self._save(item)
         return item
 
+    def finish(self, item_id: str) -> WorkItem:
+        """A person did this one themselves."""
+        item = self.store.item(item_id)
+        if item.status is Status.running:
+            raise GreenError("That one is running right now. Give it a moment.")
+        if item.intent is Intent.money and item.status is not Status.verify:
+            raise GreenError("This moves money, so a person has to approve it before it can be marked done.")
+        item.status, item.note = Status.complete, ""
+        self._save(item)
+        self.store.audit("finished", item, "marked done by a person")
+        return item
+
     def _climb(self, item: WorkItem) -> Answer:
         ctx = Context(project=item.project, item_id=item.id)
         if m := self.memory.find(item.text, item.project):
@@ -184,8 +196,11 @@ class Engine:
                 time.sleep(self.wait * 2 ** n)
         a = Answer(text=r.text, rung="model", model=self.model.name, tokens_in=r.tokens_in, tokens_out=r.tokens_out)
         self._remember(item, a)
-        self.store.run("INSERT INTO meter (project,item_id,rung,avoided,model,tokens_in,tokens_out,cost_usd,saved_estimate,at) VALUES (?,?,'model',0,?,?,?,?,0,?)", item.project, item.id, self.model.name, r.tokens_in, r.tokens_out, r.cost_usd, now())
+        self.meter(item, self.model.name, r.tokens_in, r.tokens_out, r.cost_usd)
         return a
+
+    def meter(self, item: WorkItem, model: str, tokens_in: int, tokens_out: int, cost_usd: float | None) -> None:
+        self.store.run("INSERT INTO meter (project,item_id,rung,avoided,model,tokens_in,tokens_out,cost_usd,saved_estimate,at) VALUES (?,?,'model',0,?,?,?,?,0,?)", item.project, item.id, model, tokens_in, tokens_out, cost_usd, now())
 
     def _remember(self, item: WorkItem, a: Answer) -> None:
         self.store.run("INSERT INTO answers VALUES (?,?,?,NULL,?) ON CONFLICT(project,q) DO UPDATE SET body=excluded.body, memory_id=NULL, at=excluded.at", item.project, norm(item.text), a.model_dump_json(), now())

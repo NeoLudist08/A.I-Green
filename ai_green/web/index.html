@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI GREEN</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<nav id="side" aria-label="Chats">
+  <div class="brand"><img src="/icon.svg" alt="" width="30" height="30"><b>AI GREEN</b></div>
+  <button id="new" class="main">New chat</button>
+  <label for="project">Project</label>
+  <select id="project"></select>
+  <form id="addproject" hidden>
+    <input id="pname" placeholder="Project name" aria-label="Project name" autocomplete="off">
+    <input id="pwords" placeholder="Words that point to it: oven, cake" aria-label="Words that point to this project" autocomplete="off">
+    <div class="row"><button class="main">Add project</button><button type="button" id="pcancel">Cancel</button></div>
+  </form>
+  <ul id="chats"></ul>
+  <label for="model">Model</label>
+  <select id="model"></select>
+  <p id="where" class="quiet"></p>
+</nav>
+<main>
+  <header>
+    <button id="openside" class="icon" aria-label="Show chats">☰</button>
+    <div><h1 id="title">New chat</h1><p id="inproject" class="quiet"></p></div>
+    <button id="openpanel" aria-expanded="false">Work and memory</button>
+  </header>
+  <div id="log" aria-live="polite"></div>
+  <form id="composer">
+    <div id="files"></div>
+    <textarea id="box" rows="1" placeholder="Ask, or say what needs doing" aria-label="Message"></textarea>
+    <div class="row">
+      <button type="button" id="attach">Attach text file</button>
+      <input type="file" id="picker" multiple hidden>
+      <button type="button" id="sort" title="Splits what you typed into separate items on your Work list">Sort into work</button>
+      <button class="main" id="send">Send</button>
+    </div>
+    <p id="oops" role="alert"></p>
+  </form>
+</main>
+<aside id="panel" hidden aria-label="Work and memory">
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="work" aria-selected="true">Work</button>
+    <button role="tab" data-tab="memory" aria-selected="false">Memory</button>
+    <button role="tab" data-tab="cost" aria-selected="false">Cost</button>
+    <button id="closepanel" class="icon" aria-label="Close">×</button>
+  </div>
+  <div id="pane" role="tabpanel"></div>
+</aside>
+<div id="shade" hidden></div>
+</body>
+</html>

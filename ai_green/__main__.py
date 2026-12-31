@@ -4,7 +4,7 @@ import os
 import sys
 
 from .engine import Engine
-from .llm import from_env
+from .llm import Ollama, from_env, local_models, ollama_host
 from .models import GreenError
 from .store import Store
 
@@ -62,13 +62,23 @@ def handle(e: Engine, line: str, current: str | None) -> str | None:
 def main() -> None:
     p = argparse.ArgumentParser(prog="ai_green", description="Sorts your messages into work and calls an AI model only when it has to.")
     p.add_argument("--db", default=os.environ.get("AI_GREEN_DB", "ai_green.db"))
+    p.add_argument("--chat", action="store_true", help="open the assistant in your browser")
     p.add_argument("--serve", action="store_true", help="start the local web service")
     p.add_argument("--port", type=int, default=8420)
     a = p.parse_args()
     e = Engine(Store(a.db), model=from_env())
-    if a.serve:
+    if a.serve or a.chat:
+        import threading
+        import webbrowser
+
         import uvicorn
+
         from .api import make_app
+        if not e.model and (found := local_models()):  # already on this computer and free, so use it without being asked
+            e.model = Ollama(found[0].split("/", 1)[1], ollama_host())
+        print(f"AI GREEN is at http://127.0.0.1:{a.port}  (model: {e.model.name if e.model else 'none connected'})")
+        if a.chat:
+            threading.Timer(1.5, webbrowser.open, [f"http://127.0.0.1:{a.port}"]).start()
         uvicorn.run(make_app(e), host="127.0.0.1", port=a.port)
         return
     print("AI GREEN. Type help to see what it can do.\n" + ("" if e.model else "No AI model is set up. Sorting, memory and lists still work."))
